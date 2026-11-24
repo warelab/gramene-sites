@@ -23,7 +23,7 @@
     "oryza_sativamsu": "MSU",
     "oryza_sativacshl": "CSHL"
   },
-  "portals": ['browser','reactome','atlas','blast','pansites','curated','oryzaclimtools','tutorials','oryzadownloads'],
+  "portals": ['aiguide','browser','reactome','atlas','blast','pansites','curated','oryzaclimtools','tutorials','oryzadownloads'],
   "portals2": ['pansites','browser','reactome','blast','oryzaclimtools','atlas','tutorials','oryzadownloads'],
   "showInMenu": true,
   "showNews": true,
@@ -32,7 +32,7 @@
   "showFeed": true,
   "showTweets": true,
   "showViews": true,
-  "date": "2026-08-09",
+  "date": "2026-11-17",
   views: {
     userLists: 'off',
     expression: 'disabled',
