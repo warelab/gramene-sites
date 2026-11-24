@@ -40,10 +40,11 @@ const tools = {
     imgSrc: "static/images/welcome/BLAST.png"
   },
   mart: {
-    title: "Gramene Mart",
+    title: "Ensembl Plants Mart",
     description: "An advanced genomic query interface powered by BioMart",
     link: "https://jun2026-plants.ensembl.org/biomart/martview",
-    imgSrc: "static/images/welcome/Biomart250.png"
+    imgSrc: "static/images/welcome/Biomart250.png",
+    isExternal: true
   },
   EG_mart: {
     title: "Ensembl Plants Mart",
