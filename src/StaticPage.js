@@ -1,6 +1,7 @@
 import React from 'react'
 import {connect} from 'redux-bundler-react'
 import {Spinner} from 'react-bootstrap'
+import {Link} from 'react-router-dom'
 import {NewsSidebarLayout} from './News'
 
 // Static pages moved from news.gramene.org. Each is an HTML fragment in
@@ -9,7 +10,20 @@ import {NewsSidebarLayout} from './News'
 // {{grameneData}} in a page becomes the site's data API base
 // (config grameneData) and {{grameneDataPath}} its path, so links to the
 // current release's API need no edit at each release.
-export const STATIC_PAGES = ['cite', 'outreach', 'ftp-download', 'archive'];
+// The About section: /about-gramene is its index and lists the rest, each of
+// which links back to it.
+export const ABOUT_PAGES = [
+  'gramene-announce', 'gramene-comparative-genomics', 'funding', 'gramene-name',
+  'copyright', 'contacting-gramene', 'genome_inclusion_criteria',
+  'reporting-errors', 'gramene-sab', 'current_staff', 'former-staff'
+];
+export const STATIC_PAGES = ['cite', 'outreach', 'ftp-download', 'archive', 'about-gramene', ...ABOUT_PAGES];
+// About pages that had only a node address on news.gramene.org: /node/<id>
+// redirects to the page.
+export const NODE_PAGES = {
+  223: 'gramene-name', 224: 'contacting-gramene', 225: 'copyright',
+  226: 'reporting-errors', 244: 'former-staff'
+};
 
 const subsite = process.env.SUBSITE;
 const assetBase = process.env.DEPLOY === 'dev' ? `/${subsite}/${process.env.VERSION}/` : '/';
@@ -53,6 +67,7 @@ const StaticPageCmp = ({match, configuration}) => {
         {!current.html && !current.error && <Spinner animation="border" size="sm"/>}
         {current.error && <p>This page could not be loaded ({current.error}).</p>}
         {current.html && <div dangerouslySetInnerHTML={{__html: fillPlaceholders(current.html, configuration)}}/>}
+        {ABOUT_PAGES.includes(page) && <p style={{marginTop: '24px'}}><Link to="/about-gramene">‹ About</Link></p>}
       </div>
     </NewsSidebarLayout>
   );

@@ -11,7 +11,7 @@ import {FiSun, FiMoon} from 'react-icons/fi'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {Status, Filters, Facets, Results, Views, Auth, suggestions as GrameneSuggestions, bundles} from 'gramene-search';
 import {SiteTour, TourPage} from './tour/SiteTour';
-import {StaticPage, STATIC_PAGES} from './StaticPage';
+import {StaticPage, STATIC_PAGES, NODE_PAGES} from './StaticPage';
 import Feedback from './Feedback';
 import Welcome from './Welcome';
 import { PortalsDropdown } from './Portals'
@@ -25,6 +25,7 @@ import {
   BrowserRouter,
   Switch,
   Route,
+  Redirect,
   NavLink,
   useLocation
 } from "react-router-dom";
@@ -572,6 +573,8 @@ const Gramene = (store) => (
           {/* Pages moved from news.gramene.org; after the config sections so a
               site's own section (oryza19k's /cite) wins. */}
           <Route path={`/:page(${STATIC_PAGES.join('|')})`} component={StaticPage}/>
+          {Object.keys(NODE_PAGES).map(id =>
+            <Redirect key={id} exact from={`/node/${id}`} to={`/${NODE_PAGES[id]}`}/>)}
           <Route path="/" component={splitHome ? OryzaHome : MainView}/>
         </Switch>
         <RoutedFooter/>
