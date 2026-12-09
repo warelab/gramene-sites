@@ -31,7 +31,7 @@
   "tour": true,
   "enable_tbrowse_expression_zone": true,
   "hideAlerts": false,
-  "date": "2026-12-01",
+  "date": "2026-12-08",
   "playlistIds": ["PLqQHG-yuRY1-z7-KKYe-BDL-lriaocrbZ"],
   // The grapevine_v4 API predates the newer views (gene lists, expression
   // attributes, exporter, enrichment), so they stay hidden until it is rebuilt.
