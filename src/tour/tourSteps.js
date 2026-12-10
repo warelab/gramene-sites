@@ -11,6 +11,8 @@
 //    Arabidopsis is in every Gramene site, so this works anywhere.
 //  - maize: the same pathway, narrowed to the B73 v5 reference genome, to
 //    reach lox9 (Zm00001eb005920).
+//  - oryza: "Regulation of seed size", narrowed with the trait "grain shape",
+//    to reach GS3 (Os03g0407400).
 //  - grapevine: "Flavonoid biosynthesis", the pathway behind berry colour,
 //    tannins and flavonols, narrowed to the PN40024 reference genome, to reach
 //    a chalcone synthase, the enzyme at the entry to the pathway.
@@ -64,6 +66,48 @@ const DEFAULT_SCRIPT = {
 }
 
 const SCRIPTS = {
+  // Grain size: the "Regulation of seed size" pathway, then the Trait Ontology
+  // term "grain shape" as the second filter, which leaves a handful of
+  // Nipponbare genes with GS3 among them (a species filter alone leaves more
+  // than a page of genes, and the gene chapter needs GS3 on the first page).
+  oryza: {
+    // One word: "seed size" fills the suggestions with trait terms and the
+    // pathway group drops out.
+    searchTerm: 'seed',
+    pathway: {
+      fq_field: 'pathways__ancestors',
+      fq_value: '9035605',
+      name: 'Regulation of seed size',
+      category: 'Plant Reactome: Pathway'
+    },
+    pathwayPhrase: 'the pathway that regulates seed size',
+    species: {
+      fq_field: 'TO__ancestors',
+      fq_value: '2730',
+      name: 'grain shape',
+      category: 'Trait ontology'
+    },
+    narrow: {
+      blurb: 'Add a trait, then read the evidence for one gene',
+      title: 'Narrow with a second filter',
+      content: (scope) =>
+        `The pathway matches genes in ${scope.manyShort}. Any other term is just ` +
+        `another filter, ANDed onto the first: we've added the Trait Ontology term ` +
+        `"grain shape", which leaves the handful of rice genes in the pathway that ` +
+        `are annotated with that trait: GS3 beside GW5, GL7 and GW8. Search for a ` +
+        `trait name to find its suggestion.`
+    },
+    genomeLabel: 'the rice reference, Oryza sativa Japonica Nipponbare',
+    taxon: 39947013,
+    gene: 'Os03g0407400',
+    geneName: 'GS3',
+    geneBlurb:
+      `Os03g0407400 (GS3, GRAIN SIZE 3) is a major gene for grain length and ` +
+      `weight. It encodes a G-protein gamma subunit that limits grain growth, and ` +
+      `varieties with a loss-of-function allele have long grains.`,
+    family: 'the GS3-like G-protein gamma subunits',
+    enrichmentTerms: 'GO, Plant Ontology or Trait Ontology terms'
+  },
   // The default pathway, read in maize: lox9 is also the gene behind the
   // examples on the maize home page.
   maize: {
@@ -142,6 +186,18 @@ export function buildStepsFor(siteId) {
   const namedGene = /^[A-Za-z0-9]+$/.test(EXAMPLE_GENE_NAME)
   const theGene = namedGene ? EXAMPLE_GENE_NAME : `this ${EXAMPLE_GENE_NAME}`
   const chapterGene = namedGene ? EXAMPLE_GENE_NAME : `a ${EXAMPLE_GENE_NAME}`
+  // The genome the expression and enrichment steps name; the same as the
+  // narrowing filter unless that filter is not a genome.
+  const genomeLabel = script.genomeLabel || script.speciesLabel
+  const narrow = script.narrow || {
+    blurb: 'Add a species, then read the evidence for one gene',
+    title: 'Narrow to one species',
+    content: (s) =>
+      `The pathway matches genes in ${s.manyShort}. Adding a species is just ` +
+      `another filter, ANDed onto the first: we've added ${script.speciesLabel}, ` +
+      `which leaves ${script.speciesGenes}. Search for a ` +
+      `species name to find its taxonomy suggestion.`
+  }
 
   return function buildSteps(getProps) {
   const kit = createTourKit(getProps, {
@@ -244,15 +300,11 @@ export function buildStepsFor(siteId) {
 
     // ── 3. One gene: LOX2 ─────────────────────────────────────────────
     {
-      chapter: { title: `One gene: ${chapterGene}`, blurb: 'Add a species, then read the evidence for one gene' },
+      chapter: { title: `One gene: ${chapterGene}`, blurb: narrow.blurb },
       target: '.gramene-filter-container',
       placement: 'right',
-      title: 'Narrow to one species',
-      content:
-        `The pathway matches genes in ${scope.manyShort}. Adding a species is just ` +
-        `another filter, ANDed onto the first: we've added ${script.speciesLabel}, ` +
-        `which leaves ${script.speciesGenes}. Search for a ` +
-        `species name to find its taxonomy suggestion.`,
+      title: narrow.title,
+      content: narrow.content(scope),
       before: async () => {
         if (!(await kit.ensureSearch(GENE_SEARCH))) return false
         await kit.ensureView('list', '.result-gene')
@@ -304,7 +356,7 @@ export function buildStepsFor(siteId) {
           content:
             `Expression data is per genome, so this view opens on a tab per genome in ` +
             `your results that has expression studies. We've picked ` +
-            `${script.speciesLabel}, and now need to choose which samples to plot.`
+            `${genomeLabel}, and now need to choose which samples to plot.`
         }
       }
     }),
@@ -320,7 +372,7 @@ export function buildStepsFor(siteId) {
             `Enrichment asks which ${script.enrichmentTerms} turn up ` +
             `in your results more often than chance would predict, with fold enrichment ` +
             `and an adjusted p-value for each. Pick the species on the left — we've ` +
-            `selected ${script.speciesLabel}.`
+            `selected ${genomeLabel}.`
         }
       }
     })

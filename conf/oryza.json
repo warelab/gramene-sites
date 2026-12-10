@@ -31,6 +31,7 @@
   "enable_tbrowse_expression_zone": true,
   "showFeed": true,
   "showTweets": true,
+  "auth": true,
   "showViews": true,
   "tour": true,
   "date": "2026-12-08",
