@@ -9,6 +9,8 @@
 //  - default: "Jasmonic acid biosynthesis", narrowed to Arabidopsis thaliana,
 //    to reach LOX2 (AT3G45140), the lipoxygenase at the first committed step.
 //    Arabidopsis is in every Gramene site, so this works anywhere.
+//  - maize: the same pathway, narrowed to the B73 v5 reference genome, to
+//    reach lox9 (Zm00001eb005920).
 //  - grapevine: "Flavonoid biosynthesis", the pathway behind berry colour,
 //    tannins and flavonols, narrowed to the PN40024 reference genome, to reach
 //    a chalcone synthase, the enzyme at the entry to the pathway.
@@ -62,6 +64,26 @@ const DEFAULT_SCRIPT = {
 }
 
 const SCRIPTS = {
+  // The default pathway, read in maize: lox9 is also the gene behind the
+  // examples on the maize home page.
+  maize: {
+    ...DEFAULT_SCRIPT,
+    species: {
+      fq_field: 'taxonomy__ancestors',
+      fq_value: 4577003,
+      name: 'Zea mays B73 v5',
+      category: 'Taxonomy'
+    },
+    speciesLabel: 'the maize reference genome, B73 v5',
+    speciesGenes: 'the B73 genes in the pathway',
+    taxon: 4577003,
+    gene: 'Zm00001eb005920',
+    geneName: 'lox9',
+    geneBlurb:
+      `Zm00001eb005920 (lox9, lipoxygenase 9) is one of the maize lipoxygenases ` +
+      `in the pathway: they add oxygen to linolenic acid, the first step of ` +
+      `jasmonic acid biosynthesis.`
+  },
   grapevine: {
     searchTerm: 'flavonoid',
     pathway: {
@@ -117,7 +139,7 @@ export function buildStepsFor(siteId) {
   const EXAMPLE_GENE_NAME = script.geneName
   const GENE_SEARCH = [script.pathway, script.species]
   // "LOX2" reads as a name; "chalcone synthase" needs an article.
-  const namedGene = /^[A-Z0-9]+$/.test(EXAMPLE_GENE_NAME)
+  const namedGene = /^[A-Za-z0-9]+$/.test(EXAMPLE_GENE_NAME)
   const theGene = namedGene ? EXAMPLE_GENE_NAME : `this ${EXAMPLE_GENE_NAME}`
   const chapterGene = namedGene ? EXAMPLE_GENE_NAME : `a ${EXAMPLE_GENE_NAME}`
 
