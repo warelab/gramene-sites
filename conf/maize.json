@@ -13,8 +13,8 @@
   // maize_v5 has no expression studies per gene; v70 has them for the anchor
   // genomes the two share (same gene ids), for the gene Expression tab.
   "targetTaxonId": 4577,
-  "portals": ['aiguide','browser','reactome','atlas','blast','pansites','curated','maizedownloads','tutorials','maizegdb','tour'],
-  "portals2": ['pansites','browser','reactome','blast','atlas','tutorials','maizedownloads'],
+  "portals": ['browser','reactome','atlas','tools','curated','maizedownloads','blast','maizegdb','pansites','tour','aiguide','videotutorials'],
+  "portals2": ['pansites','browser','reactome','blast','tools','atlas','trackhub','maizedownloads'],
   "showInMenu": true,
   "showNews": true,
   "showGuides": true,
