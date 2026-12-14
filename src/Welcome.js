@@ -6,6 +6,7 @@ import {Link} from 'react-router-dom'
 import { Portals, Examples } from './Portals'
 import { GithubDoc } from 'gramene-githubdocs'
 import italicizeOryza from './italicizeOryza'
+import VideoGallery from 'gramene-videos'
 import '../styles/welcome.less'
 // import { TwitterTimelineEmbed } from 'react-twitter-embed'
 // var loadjs = require('loadjs');
@@ -71,8 +72,7 @@ function WelcomeBanner({config, location}) {
   const haveSlides = config.slides.length > 0;
   const showSlideshow = haveSlides && show === "yes";
   // Home ("/") renders <Welcome/> with no location; other Welcome routes
-  // (/videotutorials, /pansites, …) pass one. Tutorial videos are shown only on
-  // /videotutorials, by Portals.
+  // (/videotutorials, /pansites, …) pass one.
   const isHome = !location || location.pathname === '/';
   const description = config.description_continued ? config.description + config.description_continued : config.description;
   return (
@@ -179,6 +179,20 @@ function AlertDismissibleExample({config}) {
   return null; //<Button onClick={() => setShow(true)}>Show Alert</Button>;
 }
 
+// The site's tutorial video gallery (config.playlistIds) on the split home:
+// the same gallery as /videotutorials, one player per video with its title and
+// description. styles/welcome.less drops the gallery's fixed title bar and top
+// padding, which are meant for a page of its own.
+function HomeVideos({playlistIds}) {
+  if (!playlistIds || playlistIds.length === 0) return null;
+  return (
+    <div className="welcome-videos">
+      <h3 className="welcome-videos-title">Video tutorials</h3>
+      <VideoGallery playlistIds={playlistIds}/>
+    </div>
+  );
+}
+
 // mode:
 //   'home'    -> oryza19k-specific landing (hero + at a glance + examples)
 //   'gramene' -> generic Gramene portals grid (served at /gramene, light theme)
@@ -197,6 +211,7 @@ const Welcome = props => {
       <Row style={{paddingBottom:'50px'}} lg={12} xl={12} xxl={12} md={12}>
         <Col xxl={10} xl={9} lg={9}>
           {mode !== 'gramene' && <WelcomeBanner config={cfg} location={props.location}/>}
+          {mode === 'home' && <HomeVideos playlistIds={cfg.playlistIds}/>}
           {mode === 'gramene' && (isPortalSubPage
             ? <Portals location={props.location}/>
             : <>
