@@ -109,7 +109,9 @@ const ThemeSelector = () => {
   );
 };
 const panSiteIdx = keyBy(panSites, 'id');
-const initialState = Object.assign({helpIsOn: false, linkSet: 'Portals'}, panSiteIdx[subsite]);
+// homeView: the search library shows this site's own pages as its "Home page"
+// view, in place of its Help / Demo view (see SearchViews).
+const initialState = Object.assign({helpIsOn: false, linkSet: 'Portals', homeView: true}, panSiteIdx[subsite]);
 
 const cache = getConfiguredCache({
   maxAge: 100 * 60 * 60,
@@ -164,33 +166,61 @@ const Alerter = connect(
   AlertCmp
 );
 
-const SearchViewsCmp = props => (
-  <div className="no-margin no-padding search-views-layout" style={{backgroundColor: "#fff"}}>
-    <div className="gramene-sidebar">
-      <Status/>
-      <Filters/>
-      <Facets/>
-      {props.configuration.showViews && <Views/>}
-      <Auth/>
+// Address-bar parameters that the search library turns into a search (or a
+// restored view) by itself. With one of these present the landing page must
+// not start its own unfiltered search.
+const SEARCH_PARAMS = ['filters', 'sugg', 'suggestion', 'idList', 'fq_field', 'view'];
+
+// The search layout is always shown, so the sidebar (filters, facet counts,
+// views, sign-in and gene lists) is there on every page. The site's own pages
+// (`home`: portals and news, a news post, the guides, the tour page...) are the
+// search library's "Home page" view. The library shows it while no other view
+// is on, takes it away when a filter is added or another view is switched on,
+// and brings it back alone when the last filter is deleted.
+const SearchViewsCmp = props => {
+  const {grameneFilters, queryObject, doClearGrameneFilters, doShowGrameneHomeView} = props;
+  const noFilters = grameneFilters.rightIdx <= 1;
+  React.useEffect(() => {
+    // 'init' is the state before any search. A link with search parameters is
+    // handled by the library; a plain visit gets the unfiltered search here, so
+    // the gene count and facet counts have data.
+    if (grameneFilters.status === 'init' && noFilters
+        && !SEARCH_PARAMS.some(k => queryObject && queryObject.hasOwnProperty(k))) {
+      doClearGrameneFilters();
+    }
+  }, [grameneFilters.status, noFilters]);
+  // Following a link to another of the site's pages asks for that page, also
+  // while search results are up: bring the home view back. Not on the first
+  // render, where a link with a search in it must show its results.
+  const {pathname} = useLocation();
+  const firstPath = React.useRef(pathname);
+  React.useEffect(() => {
+    if (firstPath.current === pathname) { firstPath.current = null; return; }
+    firstPath.current = null;
+    doShowGrameneHomeView();
+  }, [pathname]);
+  return (
+    <div className="no-margin no-padding search-views-layout" style={{backgroundColor: "#fff"}}>
+      <div className="gramene-sidebar">
+        <Status/>
+        <Filters/>
+        <Facets/>
+        {props.configuration.showViews && <Views/>}
+        <Auth/>
+      </div>
+      <div className="search-views-content" style={{paddingBottom: '100px'}}>
+        <Results home={props.home}/>
+      </div>
     </div>
-    <div className="search-views-content" style={{paddingBottom: '100px'}}>
-      <Results/>
-    </div>
-  </div>
-);
+  );
+};
 const SearchViews = connect(
   'selectConfiguration',
-  SearchViewsCmp
-);
-
-// Default combined home ("/") for non-split builds: search results when a
-// query is active, otherwise the full Welcome (banner + portals + examples).
-const MainViewCmp = props => {
-  return props.grameneFilters.rightIdx > 1 ? <SearchViews/> : <Welcome/>;
-}
-const MainView = connect(
   'selectGrameneFilters',
-  MainViewCmp
+  'selectQueryObject',
+  'doClearGrameneFilters',
+  'doShowGrameneHomeView',
+  SearchViewsCmp
 );
 
 // Home ("/"): oryza19k-specific landing only (hero + at a glance + examples).
@@ -200,17 +230,10 @@ const OryzaHome = () => <Welcome mode="home"/>;
 // just the portal content (no oryza hero), under the light Gramene theme.
 const PortalsSubPage = ({location}) => <Welcome mode="gramene" location={location}/>;
 
-// "/gramene": the generic Gramene portals + gene search. Shows search results
-// once a query is active, otherwise the portals grid. Rendered on a light theme.
-const GrameneMainCmp = props =>
-  props.grameneFilters.rightIdx > 1
-    ? <SearchViews/>
-    : <Welcome mode="gramene" location={props.location}/>;
-
-const GrameneMain = connect(
-  'selectGrameneFilters',
-  GrameneMainCmp
-);
+// "/gramene" on a split build: the gene search, with the generic Gramene portals
+// as its home view. Rendered on a light theme.
+const GrameneMain = ({location}) =>
+  <SearchViews home={<Welcome mode="gramene" location={location}/>}/>;
 
 const handleKey = (e, props) => {
   if (e.key === "Escape") {
@@ -457,12 +480,16 @@ const GrameneMenuCmp = ({configuration}) => {
               <Route path="/gramene" component={SearchMenu}/>
               <Route render={() => null}/>
             </Switch>
-          : <Switch>
-              <Route exact path="/" component={SearchMenu}/>
-              <Route>
-                <NavLink className="nav-link" to="/">Home</NavLink>
-              </Route>
-            </Switch>
+          : <>
+              {/* The search layout is on every page, so the search bar is too. */}
+              <SearchMenu/>
+              <Switch>
+                <Route exact path="/" render={() => null}/>
+                <Route>
+                  <NavLink className="nav-link" to="/">Home</NavLink>
+                </Route>
+              </Switch>
+            </>
         }
         <Navbar.Toggle aria-controls="basic-navbar-nav"/>
         <Navbar.Collapse id="basic-navbar-nav">
@@ -544,6 +571,37 @@ const ThemedRoot = ({children}) => {
   return <div>{children}</div>;
 };
 
+// The site's own pages. On a combined build they are the home view of the
+// search layout (see MainView); on a split build they are pages of their own.
+const sitePageRoutes = () => [
+  <Route key="feedback" path="/feedback" component={Feedback}/>,
+  <Route key="news" path="/news" component={News}/>,
+  <Route key="guides" path="/guides" component={Guides}/>,
+  <Route key="tour" path="/tour" component={TourPage}/>,
+  <Route key="posts" path="/posts" component={PostsPage}/>,
+  <Route key="post" path="/post/:slug" component={PostPage}/>,
+  ...(initialState.sections || []).map((s, i) =>
+    <Route key={`section-${i}`} path={s.route} component={SectionDocs(s)}/>),
+  splitHome && <Route key="gramene" path="/gramene" component={GrameneMain}/>,
+  <Route key="pansites" path="/pansites" component={splitHome ? PortalsSubPage : Welcome}/>,
+  <Route key="videotutorials" path="/videotutorials" component={splitHome ? PortalsSubPage : Welcome}/>,
+  // Pages moved from news.gramene.org; after the config sections so a
+  // site's own section (oryza19k's /cite) wins.
+  <Route key="static" path={`/:page(${STATIC_PAGES.join('|')})`} component={StaticPage}/>,
+  ...Object.keys(NODE_PAGES).map(id =>
+    <Redirect key={`node-${id}`} exact from={`/node/${id}`} to={`/${NODE_PAGES[id]}`}/>)
+].filter(Boolean);
+
+// Combined build: every page is the search layout, and the page the address
+// names is its home view ("/" is the portals and news).
+const HomePages = () => (
+  <Switch>
+    {sitePageRoutes()}
+    <Route path="/" component={Welcome}/>
+  </Switch>
+);
+const MainView = () => <SearchViews home={<HomePages/>}/>;
+
 const Gramene = (store) => (
   <Provider store={store}>
     <PaletteProvider>
@@ -553,30 +611,17 @@ const Gramene = (store) => (
         <Alerter/>
         {splitHome
           ? <Route path="/gramene" component={Suggestions}/>
-          : <Route exact path="/" component={Suggestions}/>}
-        {/* The tour drives the search bar, so it lives where the search bar does. */}
+          : <Suggestions/>}
+        {/* The tour drives the search bar and starts from the home page. */}
         {splitHome
           ? <Route path="/gramene" component={SiteTour}/>
           : <Route exact path="/" component={SiteTour}/>}
-        <Switch>
-          <Route path="/feedback" component={Feedback}/>
-          <Route path="/news" component={News}/>
-          <Route path="/guides" component={Guides}/>
-          <Route path="/tour" component={TourPage}/>
-          <Route path="/posts" component={PostsPage}/>
-          <Route path="/post/:slug" component={PostPage}/>
-          {(initialState.sections || []).map((s, i) =>
-            <Route key={i} path={s.route} component={SectionDocs(s)}/>)}
-          {splitHome && <Route path="/gramene" component={GrameneMain}/>}
-          <Route path="/pansites" component={splitHome ? PortalsSubPage : Welcome}/>
-          <Route path="/videotutorials" component={splitHome ? PortalsSubPage : Welcome}/>
-          {/* Pages moved from news.gramene.org; after the config sections so a
-              site's own section (oryza19k's /cite) wins. */}
-          <Route path={`/:page(${STATIC_PAGES.join('|')})`} component={StaticPage}/>
-          {Object.keys(NODE_PAGES).map(id =>
-            <Redirect key={id} exact from={`/node/${id}`} to={`/${NODE_PAGES[id]}`}/>)}
-          <Route path="/" component={splitHome ? OryzaHome : MainView}/>
-        </Switch>
+        {splitHome
+          ? <Switch>
+              {sitePageRoutes()}
+              <Route path="/" component={OryzaHome}/>
+            </Switch>
+          : <MainView/>}
         <RoutedFooter/>
       </ThemedRoot>
     </BrowserRouter>
