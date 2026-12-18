@@ -15,7 +15,7 @@
   // shares the anchor genomes' gene ids with oryza_19k.
   "expressionApi": 'https://data.gramene.org/v70',
   "targetTaxonId": 39946,
-  "portals": ['browser','reactome','atlas','tools','oryzaclimtools','curated','blast','oryzadownloads','pansites','tour','videotutorials'],
+  "portals": ['browser','reactome','atlas','tools','oryzaclimtools','curated','blast','oryzadownloads','pansites','tour','aiguide','videotutorials'],
   "portals2": ['pansites','browser','reactome','blast','oryzaclimtools','atlas','videotutorials','oryzadownloads'],
   "showInMenu": true,
   "showNews": true,

@@ -166,6 +166,13 @@ const tools = {
   }
 };
 
+// On a split-home build the gene search lives at /gramene, and these two open
+// inside its home view, beside the search (see GrameneMain).
+const splitHomeRoutes = {
+  tour: {route: "/gramene-tour"},
+  aiguide: {route: "/gramene-ai-assistant"}
+};
+
 const GrameneTool = ({title, description, imgSrc, imgSrc2, link, route, ensemblPath, isExternal, ensemblURL, id, version}) => {
   let external;
   if (isExternal) {
@@ -264,7 +271,8 @@ const PortalsCmp = props => (
       <div>{props.location && props.location.pathname === '/videotutorials' ? <VideoGallery playlistIds={props.configuration.playlistIds}/> :
         <Row xs={1} md={2} xxl={3} className="g-4">
           {props.configuration.portals.filter(portal => portal !== 'tour' || props.configuration.tour).map((portal, idx) =>
-              <GrameneTool {...tools[portal]} key={idx} ensemblURL={props.configuration.ensemblURL}
+              <GrameneTool {...tools[portal]} {...(props.configuration.splitHome ? splitHomeRoutes[portal] : null)}
+                           key={idx} ensemblURL={props.configuration.ensemblURL}
                            id={props.configuration.id} version={props.configuration.version}/>
           )}
         </Row>

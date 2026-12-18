@@ -232,8 +232,21 @@ const PortalsSubPage = ({location}) => <Welcome mode="gramene" location={locatio
 
 // "/gramene" on a split build: the gene search, with the generic Gramene portals
 // as its home view. Rendered on a light theme.
+// The guided tour's chapter list and the AI Assistant Guide are pages of this
+// home view too, so they open beside the search they are about instead of on a
+// page of their own. Their addresses are one level deep (/gramene-tour, not
+// /gramene/tour) because the site's images have relative addresses.
+const GRAMENE_TOUR = '/gramene-tour';
+const GRAMENE_AI_GUIDE = '/gramene-ai-assistant';
+const GRAMENE_PATHS = ['/gramene', GRAMENE_TOUR, GRAMENE_AI_GUIDE];
 const GrameneMain = ({location}) =>
-  <SearchViews home={<Welcome mode="gramene" location={location}/>}/>;
+  <SearchViews home={
+    <Switch>
+      <Route path={GRAMENE_TOUR} component={TourPage}/>
+      <Route path={GRAMENE_AI_GUIDE} component={AiGuide}/>
+      <Route render={() => <Welcome mode="gramene" location={location}/>}/>
+    </Switch>
+  }/>;
 
 const handleKey = (e, props) => {
   if (e.key === "Escape") {
@@ -330,6 +343,19 @@ const GenomesCmp = ({configuration}) => (
 const Genomes = connect(
   'selectConfiguration',
   GenomesCmp
+);
+
+// The site's AI Assistant Guide (release-notes/<site>-guides) as a page of its own.
+const AiGuide = () => (
+  <div style={{padding: '20px 20px 100px'}}>
+    <GithubDoc
+      org='warelab'
+      repo='release-notes'
+      path={`${subsite}-guides/AI Assistant Guide---2026-11-17.md`}
+      toc
+      offset={100}
+    />
+  </div>
 );
 
 const GuidesCmp = ({configuration}) => (
@@ -477,7 +503,7 @@ const GrameneMenuCmp = ({configuration}) => {
               {/* Only /gramene gets the search bar. Every other page navigates
                   home via the brand logo (dark pages) or the "Oryza 19K-RGP"
                   nav item (gramene pages), so no separate Home link is needed. */}
-              <Route path="/gramene" component={SearchMenu}/>
+              <Route path={GRAMENE_PATHS} component={SearchMenu}/>
               <Route render={() => null}/>
             </Switch>
           : <>
@@ -582,7 +608,7 @@ const sitePageRoutes = () => [
   <Route key="post" path="/post/:slug" component={PostPage}/>,
   ...(initialState.sections || []).map((s, i) =>
     <Route key={`section-${i}`} path={s.route} component={SectionDocs(s)}/>),
-  splitHome && <Route key="gramene" path="/gramene" component={GrameneMain}/>,
+  splitHome && <Route key="gramene" path={GRAMENE_PATHS} component={GrameneMain}/>,
   <Route key="pansites" path="/pansites" component={splitHome ? PortalsSubPage : Welcome}/>,
   <Route key="videotutorials" path="/videotutorials" component={splitHome ? PortalsSubPage : Welcome}/>,
   // Pages moved from news.gramene.org; after the config sections so a
@@ -610,11 +636,13 @@ const Gramene = (store) => (
         <GrameneMenu/>
         <Alerter/>
         {splitHome
-          ? <Route path="/gramene" component={Suggestions}/>
+          ? <Route path={GRAMENE_PATHS} component={Suggestions}/>
           : <Suggestions/>}
         {/* The tour drives the search bar and starts from the home page. */}
+        {/* exact: the tour reads its ?tour=N start step when it mounts, so it
+            must mount on arrival from the chapter list at /gramene-tour. */}
         {splitHome
-          ? <Route path="/gramene" component={SiteTour}/>
+          ? <Route exact path="/gramene" component={SiteTour}/>
           : <Route exact path="/" component={SiteTour}/>}
         {splitHome
           ? <Switch>
