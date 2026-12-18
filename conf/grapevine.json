@@ -19,8 +19,8 @@
     }
   },
   "targetTaxonId": 29760020,
-  "portals": ['aiguide','browser','reactome','pansites','tools','curated','blast','atlas','videotutorials','tour'],
-  "portals2": ['pansites','browser','reactome','blast','tools','atlas','trackhub','outreach','downloads','archive'],
+  "portals": ['browser','reactome','pansites','tools','curated','atlas','blast','grapedownloads','videotutorials','tour','aiguide'],
+  "portals2": ['pansites','browser','reactome','blast','tools','atlas','trackhub','outreach','grapedownloads','archive'],
   "showInMenu": true,
   "showNews": true,
   "showGuides": true,

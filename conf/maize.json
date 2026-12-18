@@ -68,6 +68,7 @@
     pubs: true,
     xrefs: true
   },
+  "playlistIds": ["PLqQHG-yuRY1-z7-KKYe-BDL-lriaocrbZ"],
   "panSite" : {
     "sorghum_bicolor" : {
       "url": "https://sorghumbase.org/genes",

@@ -108,6 +108,14 @@ const tools = {
     link: "https://ftp.gramene.org/maize/release-current/",
     imgSrc: "static/images/welcome/download.png"
   },
+  // No release-current folder on the FTP site for grapevine yet, so this opens
+  // the vitis folder and its per-release listings.
+  grapedownloads: {
+    title: "Bulk Downloads",
+    description: "FTP download of our data",
+    link: "https://ftp.gramene.org/vitis/",
+    imgSrc: "static/images/welcome/download.png"
+  },
   maizegdb: {
     title: "MaizeGDB",
     description: "Maize Genetics and Genomics Database",
