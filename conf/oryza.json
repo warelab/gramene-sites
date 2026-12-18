@@ -7,8 +7,8 @@
   "ensemblURL": "http://oryza-ensembl.gramene.org",
   "ensemblSite": "http://oryza-ensembl.gramene.org",
   "ensemblRest": "https://data.gramene.org/pansite-ensembl-115",
-  "grameneData": "https://data.gramene.org/oryza_v9",
-  "atlasUrl": 'https://data.gramene.org/oryza_v9/gxa/',
+  "grameneData": "https://data.gramene.org/oryza_v9a",
+  "atlasUrl": 'https://data.gramene.org/oryza_v9a/gxa/',
   "curation": {
     "url": "http://curate.gramene.org/oryza_v7?since=4577&gene=",
     "taxa": {
@@ -72,6 +72,7 @@
     pubs: true,
     xrefs: true
   },
+  "playlistIds": ["PLqQHG-yuRY1-z7-KKYe-BDL-lriaocrbZ"],
   "panSite" : {
     "sorghum_bicolor" : {
       "url": "https://sorghumbase.org/genes",

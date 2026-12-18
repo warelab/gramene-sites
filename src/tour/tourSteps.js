@@ -161,6 +161,10 @@ const SCRIPTS = {
   }
 }
 
+// Oryza 19K-RGP serves the same rice genomes and genes, so it takes the rice
+// script as it is.
+SCRIPTS.oryza19k = SCRIPTS.oryza
+
 // How each kind of site describes its own genome set.
 const scopeOf = (siteId) =>
   !siteId || siteId === 'main'
